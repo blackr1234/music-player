@@ -1,0 +1,92 @@
+/*
+ * All motion lives here. Nothing in this file animates the ambient background.
+ * Animations run once on state changes, never in a loop (except the spinner while scanning).
+ */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cover-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.88) rotate(-2deg);
+    filter: blur(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes text-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Staggered entrance for groups of items (set --stagger-index inline) */
+.fade-up {
+  animation: fade-up 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+}
+
+/* Header title of the album panel */
+.album-panel__heading.is-entering {
+  animation: text-enter 0.5s var(--ease-out) both;
+}
+
+/* Player: new cover and new text each time the song changes */
+.player__cover-frame.is-entering {
+  animation: cover-enter 0.8s var(--ease-out) both;
+}
+
+.player__info.is-entering > * {
+  animation: text-enter 0.6s var(--ease-out) both;
+}
+
+.player__info.is-entering > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.player__info.is-entering > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+/* Spinner only exists while scanning a folder */
+.dropzone[data-state="scanning"] .dropzone__spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

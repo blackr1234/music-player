@@ -1,0 +1,126 @@
+/* Design tokens, theme (text colour) modes and global resets. */
+
+:root {
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    "Noto Sans", "PingFang SC", "PingFang HK", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
+
+  --radius-large: 24px;
+  --radius-medium: 14px;
+  --radius-small: 8px;
+
+  --gutter: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Must stay in sync with the scrim used by js/ambient-mode.js (read from this variable). */
+  --scrim-alpha: 0.3;
+
+  --theme-duration: 700ms;
+  --theme-transition:
+    color var(--theme-duration) ease,
+    background-color var(--theme-duration) ease,
+    border-color var(--theme-duration) ease,
+    box-shadow var(--theme-duration) ease;
+}
+
+/*
+ * Text colour modes. js/ambient-mode.js sets data-text-mode on <html>:
+ *   "light" = white text (dark backdrop), "dark" = black text (bright backdrop).
+ */
+html[data-text-mode="light"] {
+  --fg: #ffffff;
+  --fg-muted: rgba(255, 255, 255, 0.76);
+  --fg-faint: rgba(255, 255, 255, 0.28);
+  --on-fg: #0b0b10;
+  --surface: rgba(12, 13, 20, 0.36);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  --surface-active: rgba(255, 255, 255, 0.18);
+  --border: rgba(255, 255, 255, 0.14);
+  --scrim-rgb: 0, 0, 0;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+html[data-text-mode="dark"] {
+  --fg: #0b0b10;
+  --fg-muted: rgba(11, 11, 16, 0.76);
+  --fg-faint: rgba(11, 11, 16, 0.26);
+  --on-fg: #ffffff;
+  --surface: rgba(255, 255, 255, 0.4);
+  --surface-hover: rgba(0, 0, 0, 0.07);
+  --surface-active: rgba(0, 0, 0, 0.14);
+  --border: rgba(0, 0, 0, 0.12);
+  --scrim-rgb: 255, 255, 255;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Colour fade when the theme changes. Applied to a few chrome elements only: a blanket
+   `* { transition }` made the browser track transitions on every node of a big library.
+   Components that define their own transition list include var(--theme-transition). */
+body,
+.panel__header,
+.panel__eyebrow,
+.panel__title,
+.panel__meta,
+.player,
+.player * {
+  transition: var(--theme-transition);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-family);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--fg);
+  background: #0d0e13;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Only the names called out by the interaction design may be text-selected. */
+.artist-item__name, .album-card__title, .song-row__title, .player__title, .player__artist, .player__album, input, textarea { user-select: text; -webkit-user-select: text; }

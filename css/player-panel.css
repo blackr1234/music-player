@@ -1,0 +1,100 @@
+/* Right section: the song being played. */
+
+.player {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0; /* respect the three-panel width ratio at all viewport sizes */
+  padding: 20px 28px 24px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.player__top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player__cover-frame {
+  flex: none;
+  width: min(100%, 40vh);
+  margin: 0 auto;
+}
+
+.player__cover-frame .cover {
+  border-radius: var(--radius-large);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.player__info {
+  text-align: center;
+}
+
+.player__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.player__artist {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.player__album {
+  margin-top: 2px;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+
+/* ---------- Seek bar ---------- */
+
+.player__seek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player__time {
+  flex: none;
+  min-width: 42px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+}
+
+.player__time:last-child {
+  text-align: right;
+}
+
+/* ---------- Transport controls ---------- */
+
+.player__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.player__volume {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  width: min(100%, 220px);
+  margin-top: auto;
+}
+
+
+.player__label-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.player__label-row .icon-button { width: 30px; height: 30px; opacity: .65; }
+.player__label-row .icon-button:hover { opacity: 1; }

@@ -1,0 +1,57 @@
+/*
+ * Ambient mode background (YouTube style).
+ * Everything here is STATIC: no keyframe animations, no moving gradients.
+ * The only motion is a one-off cross-fade when the song (and so the picture) changes.
+ */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-color: var(--ambient-color, #0d0e13);
+  transition: background-color 0.9s ease;
+}
+
+/* Default look when nothing is playing */
+.ambient__default {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 600px at 12% 8%, rgba(86, 80, 230, 0.4), transparent 60%),
+    radial-gradient(800px 640px at 92% 92%, rgba(210, 70, 150, 0.3), transparent 60%),
+    #0d0e13;
+  transition: opacity 0.9s ease;
+}
+
+.ambient--active .ambient__default {
+  opacity: 0;
+}
+
+/* Two layers so the new picture can cross-fade over the old one */
+.ambient__layer {
+  position: absolute;
+  inset: -12%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(36px) saturate(1.6);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.ambient__layer.is-visible {
+  opacity: 1;
+}
+
+/* Pushes the backdrop away from the text colour so text stays readable */
+.ambient__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--scrim-rgb), var(--scrim-alpha));
+  opacity: 0;
+  transition: opacity 0.9s ease, background-color var(--theme-duration) ease;
+}
+
+.ambient--active .ambient__scrim {
+  opacity: 1;
+}

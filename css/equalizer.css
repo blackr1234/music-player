@@ -1,0 +1,17 @@
+/* Floating ten-band equalizer overlay. */
+.equalizer { position: fixed; z-index: 40; inset: 50% auto auto 50%; width: min(720px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-large); background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4); opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -46%) scale(.97); transition: opacity .25s ease, transform .3s var(--ease-out), visibility 0s linear .3s; }
+.equalizer.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -50%) scale(1); transition-delay: 0s; }
+.equalizer__header, .equalizer__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.equalizer__title { margin-top: 4px; font-size: 1.5rem; font-weight: 800; }
+.equalizer__bands { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; min-height: 220px; margin: 28px 0; }
+.equalizer__band { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.equalizer__value { font-size: .7rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.equalizer__slider { width: 130px; height: 28px; margin: 72px -52px; transform: rotate(-90deg); accent-color: var(--fg); cursor: pointer; }
+.equalizer__frequency { font-size: .7rem; color: var(--fg-muted); white-space: nowrap; }
+.equalizer__footer span { font-size: .8rem; color: var(--fg-muted); }
+.equalizer__footer .button { padding: 10px 18px; border: 0; }
+@media (max-width: 560px) { .equalizer { padding: 18px 12px; } .equalizer__bands { gap: 2px; } .equalizer__slider { width: 90px; margin: 52px -31px; } .equalizer__frequency { font-size: .58rem; } .equalizer__value { font-size: .58rem; } }
+
+/* The modal backdrop blocks the player and library while the EQ is open. */
+.app--equalizer-open::after { content: ""; position: fixed; z-index: 35; inset: 0; background: rgba(0,0,0,.16); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+.equalizer { z-index: 40; }

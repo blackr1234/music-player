@@ -1,0 +1,271 @@
+/* Page layout: alphabet rail + three sections (artists | albums | player). */
+
+.app {
+	display: flex;
+	height: 100vh;
+	height: 100dvh;
+	padding: var(--gutter) 0 var(--gutter) var(--gutter);
+	transition:
+		opacity 0.7s ease,
+		transform 0.8s var(--ease-out);
+}
+
+/* Before a library is loaded the app is hidden behind the landing screen. */
+.app--empty {
+	opacity: 0;
+	transform: scale(0.985);
+	pointer-events: none;
+}
+
+/* Glass panel shared by all three sections */
+.panel {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-large);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	/* No backdrop-filter here: the ambient background behind the panels is already a smooth
+	   blur, so a second blur changed nothing visible but forced the browser to re-blur
+	   the whole panel area on every scroll and resize frame. */
+}
+
+.panel__header {
+	display: flex;
+	flex: none;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 22px 22px 12px;
+}
+
+.panel__eyebrow {
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--fg-muted);
+}
+
+.panel__title {
+	font-size: 1.25rem;
+	font-weight: 800;
+}
+
+.panel__meta {
+	font-size: 0.85rem;
+	color: var(--fg-muted);
+}
+
+.panel__scroll {
+	position: relative; /* offsetParent for scroll-position maths */
+	flex: 1;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	contain: layout paint;
+	scrollbar-width: thin;
+	scrollbar-color: var(--fg-faint) transparent;
+}
+
+.panel__scroll::-webkit-scrollbar {
+	width: 8px;
+}
+
+.panel__scroll::-webkit-scrollbar-thumb {
+	border-radius: 999px;
+	background: var(--fg-faint);
+}
+
+/* ---------------------------------------------------------------------------
+   Panel layout states
+   ---------------------------------------------------------------------------
+   Width model (share of the space the panels split between them):
+
+     only artists ........ artists 50
+     artists + albums .... artists 35 | albums 65
+     all three ........... artists 25 | albums 45 | player 30
+
+   Every panel stays in the flex row and ONLY its flex-grow is animated
+   (flex-basis is always 0). Each state's grow values add up to exactly 100,
+   with an invisible spacer (.app::before) soaking up the unused half in the
+   one-panel state, so any in-between frame is a straight blend of two valid
+   layouts. Animating flex-basis and flex-grow together (the old approach) let
+   the artist panel overshoot 50% for a moment when the centre panel closed.
+   The gutter after each panel is a margin that collapses to 0 while the panel
+   is hidden, so hidden panels leave no gaps behind.
+--------------------------------------------------------------------------- */
+
+.app {
+	--grow-artist: 50;
+	--grow-album: 0;
+	--grow-player: 0;
+	--grow-spacer: 50;
+	--margin-album: 0px;
+	--margin-player: 0px;
+}
+
+.panel {
+	margin-right: var(--gutter);
+}
+
+.artist-panel,
+.album-panel,
+.player-panel {
+	flex-basis: 0;
+	flex-shrink: 1;
+	min-width: 0;
+	transition:
+		flex-grow 0.65s var(--ease-out),
+		margin-right 0.65s var(--ease-out),
+		opacity 0.4s ease,
+		visibility 0s linear 0.65s,
+		var(--theme-transition);
+}
+
+.artist-panel {
+	flex-grow: var(--grow-artist);
+}
+
+.album-panel {
+	flex-grow: var(--grow-album);
+	margin-right: var(--margin-album);
+}
+
+.player-panel {
+	flex-grow: var(--grow-player);
+	margin-right: var(--margin-player);
+}
+
+/* Invisible filler: takes the unused share while only the artist panel is open. */
+.app::before {
+	content: "";
+	order: 99;
+	flex: var(--grow-spacer) 1 0;
+	min-width: 0;
+	transition: flex-grow 0.65s var(--ease-out);
+}
+
+/* Albums and player are hidden until their state class shows them. */
+.album-panel,
+.player-panel {
+	display: flex;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* Two panels: artist 35%, albums 65%. */
+.app:not(.app--albums-closed):not(.app--player-open) {
+	--grow-artist: 35;
+	--grow-album: 65;
+	--grow-spacer: 0;
+	--margin-album: var(--gutter);
+}
+
+.app:not(.app--albums-closed):not(.app--player-open) .album-panel {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transition-delay: 0s;
+}
+
+/* Three panels: artist 25%, albums 45%, player 30%. */
+.app--player-open {
+	--grow-artist: 25;
+	--grow-album: 45;
+	--grow-player: 30;
+	--grow-spacer: 0;
+	--margin-album: var(--gutter);
+	--margin-player: var(--gutter);
+}
+
+.app--player-open .album-panel,
+.app--player-open .player-panel {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transition-delay: 0s;
+}
+
+.app--player-open .player {
+	min-width: 0;
+	padding-left: 20px;
+	padding-right: 20px;
+}
+
+/* The centre close control is available only before a song is opened. */
+.app--song-open #close-albums-button {
+	display: none;
+}
+
+.app--albums-closed #show-albums-button {
+	display: inline-flex;
+}
+
+.app:not(.app--albums-closed) #show-albums-button {
+	display: none;
+}
+
+@media (max-width: 1100px) {
+	.artist-panel {
+		min-width: 0;
+	}
+
+	.album-panel,
+	.player-panel {
+		min-width: 0;
+	}
+}
+
+/* Small panel-header layout helpers. */
+.album-panel__header-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.album-panel__header-actions .panel__meta {
+	margin-right: 4px;
+}
+.artist-panel__title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+/* Keep panel contents responsive without forcing horizontal overflow. */
+@media (max-width: 760px) {
+	.app {
+		--gutter: 8px;
+		padding: 8px 0 8px 8px;
+	}
+	.panel__header {
+		padding: 16px 14px 10px;
+	}
+	.player {
+		padding: 16px 10px;
+		gap: 12px;
+	}
+	.player__controls {
+		gap: 0;
+	}
+	.album-card {
+		grid-template-columns: 76px minmax(0, 1fr);
+		gap: 12px;
+		padding: 10px;
+	}
+	.song-row {
+		grid-template-columns: 22px 32px minmax(0, 1fr) auto;
+		gap: 7px;
+		padding: 6px 4px;
+	}
+	.song-row__cover {
+		width: 32px;
+	}
+	.alphabet-index {
+		flex-basis: 32px;
+		margin-right: 4px;
+	}
+}

@@ -1,0 +1,131 @@
+/* Landing screen and "drop to load" overlay. Uses fixed colours (independent of ambient mode). */
+
+.dropzone {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #ffffff;
+  background:
+    radial-gradient(900px 600px at 15% 10%, rgba(96, 90, 255, 0.35), transparent 60%),
+    radial-gradient(800px 600px at 90% 90%, rgba(255, 80, 170, 0.28), transparent 60%),
+    rgba(9, 10, 16, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+.dropzone.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.dropzone__card {
+  width: min(580px, 100%);
+  padding: 48px 40px 36px;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+  transform: translateY(24px) scale(0.97);
+  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.6s var(--ease-out);
+}
+
+.dropzone.is-visible .dropzone__card {
+  transform: none;
+}
+
+.dropzone[data-state="dragging"] .dropzone__card {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  transform: scale(1.03);
+}
+
+.dropzone[data-state="error"] .dropzone__card {
+  border-color: rgba(255, 130, 130, 0.7);
+}
+
+.dropzone__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6a63ff, #e0489c);
+  box-shadow: 0 16px 40px rgba(106, 99, 255, 0.4);
+  font-size: 2.6rem;
+}
+
+.dropzone__icon [data-icon] {
+  display: grid;
+  width: 46px;
+  height: 46px;
+}
+
+.dropzone__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dropzone__spinner {
+  position: absolute;
+  inset: -8px;
+  display: none;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+}
+
+.dropzone[data-state="scanning"] .dropzone__spinner {
+  display: block;
+}
+
+.dropzone__title {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+}
+
+.dropzone__subtitle {
+  min-height: 3em;
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.dropzone__actions {
+  margin-top: 20px;
+}
+
+.dropzone[data-state="scanning"] .dropzone__actions,
+.dropzone[data-state="dragging"] .dropzone__actions {
+  display: none;
+}
+
+.dropzone__structure {
+  margin-top: 28px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.dropzone__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: none;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dropzone__close:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.dropzone.is-closable .dropzone__close {
+  display: inline-grid;
+}
