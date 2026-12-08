@@ -15,38 +15,11 @@
   audioElement.preload = 'auto';
 
   const eventHandlers = new Map();
-  const EQ_FREQUENCIES = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
-  // Octave-spaced bands: Q = sqrt(2) gives each peaking band a one-octave width so that
-  // neighbouring bands overlap only slightly (Q = 1 made them overlap so much that the
-  // real boost ended up far higher than the slider value).
-  const EQ_PEAKING_Q = Math.SQRT2;
-  const EQ_LIMITER_THRESHOLD = 0.85;  // below this level the limiter is completely transparent
-  const EQ_LIMITER_HEADROOM = 4;      // the limiter can absorb peaks up to 4x full scale (+12 dB)
   let audioContext = null;
-  let equalizerFilters = [];
   let fadeGain = null;               // master gain used for the fade out / fade in between songs
   let fadeSwitchTimerId = null;
   const FADE_OUT_SECONDS = 0.25;
   const FADE_IN_SECONDS = 0.4;
-  const equalizerGains = EQ_FREQUENCIES.map(function () { return 0; });
-
-  // Soft limiter: linear up to the threshold, then a smooth tanh knee that never exceeds
-  // +/-1. Boosting a band therefore makes the music louder (as expected) and only the
-  // rare peaks that would go over full scale are rounded off instead of hard-clipping.
-  function createLimiterCurve() {
-    const points = 4097;
-    const curve = new Float32Array(points);
-    const knee = 1 - EQ_LIMITER_THRESHOLD;
-    for (let i = 0; i < points; i++) {
-      const x = ((i / (points - 1)) * 2 - 1) * EQ_LIMITER_HEADROOM; // signal level
-      const level = Math.abs(x);
-      const out = level <= EQ_LIMITER_THRESHOLD
-        ? level
-        : EQ_LIMITER_THRESHOLD + knee * Math.tanh((level - EQ_LIMITER_THRESHOLD) / knee);
-      curve[i] = x < 0 ? -out : out;
-    }
-    return curve;
-  }
 
   function initializeAudioGraph() {
     if (audioContext) return;
@@ -54,30 +27,8 @@
     if (!AudioContextClass) return;
     audioContext = new AudioContextClass();
     const source = audioContext.createMediaElementSource(audioElement);
-    equalizerFilters = EQ_FREQUENCIES.map(function (frequency, index) {
-      const filter = audioContext.createBiquadFilter();
-      // Outer bands are shelves (like other equalizers) so boosting 16 kHz lifts the whole
-      // top end smoothly instead of adding a narrow, harsh bump just below Nyquist.
-      filter.type = index === 0 ? 'lowshelf'
-        : index === EQ_FREQUENCIES.length - 1 ? 'highshelf'
-        : 'peaking';
-      filter.frequency.value = frequency;
-      filter.Q.value = EQ_PEAKING_Q;
-      filter.gain.value = equalizerGains[index];
-      return filter;
-    });
-    const limiterInput = audioContext.createGain();
-    limiterInput.gain.value = 1 / EQ_LIMITER_HEADROOM; // WaveShaper only sees -1..1
-    const limiter = audioContext.createWaveShaper();
-    limiter.curve = createLimiterCurve();
-    limiter.oversample = 'none'; // oversampling filters ring and overshoot full scale
-
-    source.connect(equalizerFilters[0]);
-    for (let index = 0; index < equalizerFilters.length - 1; index++) equalizerFilters[index].connect(equalizerFilters[index + 1]);
-    equalizerFilters[equalizerFilters.length - 1].connect(limiterInput);
-    limiterInput.connect(limiter);
     fadeGain = audioContext.createGain();
-    limiter.connect(fadeGain);
+    source.connect(fadeGain);
     fadeGain.connect(audioContext.destination);
   }
 
@@ -95,14 +46,6 @@
     if (!fadeGain) return;
     fadeGain.gain.cancelScheduledValues(audioContext.currentTime);
     fadeGain.gain.setValueAtTime(level, audioContext.currentTime);
-  }
-
-  function setEqualizerBand(index, gain) {
-    if (index < 0 || index >= EQ_FREQUENCIES.length) return;
-    const clamped = Math.max(-20, Math.min(20, gain));
-    equalizerGains[index] = clamped;
-    initializeAudioGraph();
-    if (equalizerFilters[index]) equalizerFilters[index].gain.value = clamped;
   }
 
   const playback = {
@@ -225,6 +168,7 @@
   }
 
   function play() {
+    initializeAudioGraph();
     if (!getCurrentSong()) {
       return;
     }
@@ -409,7 +353,6 @@
     on,
     playQueue,
     setLibrarySongs,
-    setEqualizerBand,
     play,
     pause,
     togglePlayPause,

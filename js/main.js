@@ -17,7 +17,6 @@
 		app.albumPanel.init({ onSongActivated: playSongFromAlbum });
 		app.artistPanel.init({ onArtistSelected: handleArtistSelected });
 		app.playerPanel.init();
-		app.equalizer.init();
 		app.mediaSession.init();
 		app.keyboardShortcuts.init();
 		app.dropzone.init({ onFolderChosen: loadLibraryFromSource });

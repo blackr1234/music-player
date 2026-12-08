@@ -13,7 +13,6 @@
 		<link rel="stylesheet" href="css/artist-panel.css" />
 		<link rel="stylesheet" href="css/album-panel.css" />
 		<link rel="stylesheet" href="css/player-panel.css" />
-		<link rel="stylesheet" href="css/equalizer.css" />
 		<link rel="stylesheet" href="css/animations.css" />
 	</head>
 	<body>
@@ -180,14 +179,6 @@
 							step="1"
 							aria-label="Volume"
 						/>
-						<button
-							id="equalizer-button"
-							class="icon-button icon-button--small"
-							type="button"
-							aria-label="Open equalizer"
-						>
-							<span class="icon-button__icon" data-icon="equalizer"></span>
-						</button>
 					</div>
 				</div>
 			</aside>
@@ -217,28 +208,6 @@
 			</div>
 		</div>
 
-		<section id="equalizer-panel" class="equalizer" aria-label="Equalizer" aria-hidden="true">
-			<header class="equalizer__header">
-				<div>
-					<p class="panel__eyebrow">Sound</p>
-					<h2 class="equalizer__title">Equalizer</h2>
-				</div>
-				<button
-					id="equalizer-close"
-					class="icon-button icon-button--close"
-					type="button"
-					aria-label="Close equalizer"
-				>
-					<span class="icon-button__icon" data-icon="close"></span>
-				</button>
-			</header>
-			<div id="equalizer-bands" class="equalizer__bands"></div>
-			<footer class="equalizer__footer">
-				<button id="equalizer-reset" class="button" type="button">Reset</button
-				><span>Settings saved automatically</span>
-			</footer>
-		</section>
-
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 		<!-- Plain scripts (not ES modules) so the page also works when opened from file:// -->
@@ -248,7 +217,6 @@
 		<script src="js/library-scanner.js?v=4"></script>
 		<script src="js/cover-art.js?v=4"></script>
 		<script src="js/audio-player.js?v=4"></script>
-		<script src="js/equalizer.js?v=4"></script>
 		<script src="js/ambient-mode.js?v=4"></script>
 		<script src="js/toast.js?v=4"></script>
 		<script src="js/alphabet-index.js?v=4"></script>

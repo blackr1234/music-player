@@ -13,7 +13,6 @@
     next: createIcon('M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z'),
     previous: createIcon('M6 6h2v12H6zM9.5 12l8.5 6V6z'),
     shuffle: createIcon('M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z'),
-    equalizer: createIcon('M4 4v16h2V4H4zm7 4v12h2V8h-2zm7-4v16h2V4h-2zM2 9h6v2H2V9zm7 5h6v2H9v-2zm7-7h6v2h-6V7z'),
     repeat: createIcon('M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'),
     repeatOff: createIcon('M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z M4 4l16 16'),
     repeatAll: createIcon('M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'),
