@@ -31,13 +31,25 @@
 			<!-- Section 1: artists -->
 			<section id="artist-panel" class="panel artist-panel" aria-label="Artists">
 				<header class="panel__header">
-					<input
-						id="library-search"
-						class="library-search"
-						type="search"
-						placeholder="Search artists, albums, songs…"
-						aria-label="Search music library"
-					/>
+					<div class="library-search-wrap">
+						<input
+							id="library-search"
+							class="library-search"
+							type="search"
+							placeholder="Search artists, albums, songs…"
+							aria-label="Search music library"
+							autocomplete="off"
+						/>
+						<button
+							id="library-search-clear"
+							class="library-search-clear"
+							type="button"
+							aria-label="Clear search"
+							hidden
+						>
+							<span class="library-search-clear__icon" data-icon="close"></span>
+						</button>
+					</div>
 				</header>
 				<div id="artist-scroll" class="panel__scroll">
 					<ol id="artist-list" class="artist-list"></ol>
@@ -217,14 +229,13 @@
 		<script src="js/library-scanner.js?v=4"></script>
 		<script src="js/cover-art.js?v=4"></script>
 		<script src="js/audio-player.js?v=4"></script>
-		<script src="js/ambient-mode.js?v=4"></script>
+		<script src="js/ambient-mode.js?v=9"></script>
 		<script src="js/toast.js?v=4"></script>
 		<script src="js/alphabet-index.js?v=4"></script>
 		<script src="js/artist-panel.js?v=4"></script>
 		<script src="js/album-panel.js?v=4"></script>
 		<script src="js/player-panel.js?v=4"></script>
 		<script src="js/media-session.js?v=4"></script>
-		<script src="js/keyboard-shortcuts.js?v=4"></script>
 		<script src="js/dropzone.js?v=4"></script>
 		<script src="js/main.js?v=4"></script>
 	</body>

@@ -18,6 +18,7 @@
   let audioContext = null;
   let fadeGain = null;               // master gain used for the fade out / fade in between songs
   let fadeSwitchTimerId = null;
+  let fadePauseTimerId = null;     // pending hard pause once a pause fade-out has finished
   const FADE_OUT_SECONDS = 0.25;
   const FADE_IN_SECONDS = 0.4;
 
@@ -134,6 +135,8 @@
       return;
     }
     clearTimeout(fadeSwitchTimerId);
+    clearTimeout(fadePauseTimerId);
+    fadePauseTimerId = null;
     emit('songchange', song); // the interface switches straight away
 
     const isAudiblyPlaying = audioContext && audioContext.state === 'running' && fadeGain
@@ -164,20 +167,42 @@
     audioElement.addEventListener('playing', function fadeInWhenPlaying() {
       fadeTo(1, FADE_IN_SECONDS);
     }, { once: true });
-    play();
+    startElementPlayback();
   }
 
-  function play() {
+  /** Starts the <audio> element without touching the fade level (callers manage the fade). */
+  function startElementPlayback() {
     initializeAudioGraph();
     if (!getCurrentSong()) {
       return;
     }
-    initializeAudioGraph();
     if (audioContext && audioContext.state === 'suspended') audioContext.resume();
     const playPromise = audioElement.play();
     if (playPromise) {
       playPromise.catch(handlePlayRejected);
     }
+  }
+
+  /** Resumes playback with a fade in (also cancels a pause that is still fading out). */
+  function play() {
+    initializeAudioGraph();
+    if (!getCurrentSong()) {
+      return;
+    }
+    clearTimeout(fadePauseTimerId);
+    fadePauseTimerId = null;
+
+    if (!fadeGain) {
+      startElementPlayback();
+      return;
+    }
+    if (audioElement.paused) {
+      setFadeLevel(0); // start silent, then ramp up
+      startElementPlayback();
+    } else {
+      emit('playstatechange', true); // a pause was fading out: the UI had already switched to "paused"
+    }
+    fadeTo(1, FADE_IN_SECONDS);
   }
 
   function handlePlayRejected(error) {
@@ -218,12 +243,31 @@
     buildPlayOrder(currentIndex);
   }
 
+  function isPauseFading() {
+    return fadePauseTimerId !== null;
+  }
+
+  /** Fades the volume out, then pauses. The UI switches to "paused" straight away. */
   function pause() {
-    audioElement.pause();
+    const isAudiblyPlaying = audioContext && audioContext.state === 'running' && fadeGain
+      && !audioElement.paused && !audioElement.ended;
+    if (!isAudiblyPlaying) {
+      audioElement.pause();
+      return;
+    }
+    if (isPauseFading()) {
+      return;
+    }
+    emit('playstatechange', false);
+    fadeTo(0, FADE_OUT_SECONDS);
+    fadePauseTimerId = setTimeout(function () {
+      fadePauseTimerId = null;
+      audioElement.pause();
+    }, FADE_OUT_SECONDS * 1000);
   }
 
   function togglePlayPause() {
-    if (audioElement.paused) {
+    if (audioElement.paused || isPauseFading()) {
       play();
     } else {
       pause();
@@ -274,6 +318,8 @@
   /** Stops playback, forgets the queue and tells the UI there is no current song. */
   function stop() {
     clearTimeout(fadeSwitchTimerId);
+    clearTimeout(fadePauseTimerId);
+    fadePauseTimerId = null;
     setFadeLevel(1);
     audioElement.pause();
     releaseCurrentObjectUrl();
@@ -325,7 +371,7 @@
   function handleSongEnded() {
     if (playback.repeatMode === 'song') {
       audioElement.currentTime = 0;
-      play();
+      startElementPlayback();
     } else if (hasNextSong()) {
       playback.playOrderPosition += 1;
       loadCurrentSongAndPlay();

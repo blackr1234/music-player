@@ -26,7 +26,13 @@
 		elements.scroll = document.getElementById("artist-scroll");
 		elements.list = document.getElementById("artist-list");
 		elements.search = document.getElementById("library-search");
+		elements.searchClear = document.getElementById("library-search-clear");
 		elements.search.addEventListener("input", debounce(handleSearchInput, 120));
+		elements.search.addEventListener("input", updateSearchClearButton);
+		elements.searchClear.addEventListener("click", function () {
+			clearSearch();
+			elements.search.focus();
+		});
 
 		elements.list.addEventListener("click", handleListClick);
 		elements.scroll.addEventListener("scroll", handleListScroll, { passive: true });
@@ -35,6 +41,7 @@
 
 	function showLibrary(library) {
 		elements.search.value = "";
+		updateSearchClearButton();
 		groupElementsByLabel.clear();
 		artistButtonsByName.clear();
 		selectedButton = null;
@@ -165,6 +172,30 @@
 		}
 	}
 
+	function updateSearchClearButton() {
+		elements.searchClear.hidden = elements.search.value === "";
+	}
+
+	/** Empties the search box and shows the whole library again. */
+	function clearSearch() {
+		elements.search.value = "";
+		updateSearchClearButton();
+		handleSearchInput();
+	}
+
+	/** Centres the artist in the list. Done twice because the freshly un-hidden groups may still be estimating their height. */
+	function scrollArtistIntoView(button) {
+		pauseScrollTracking();
+		const centre = function () {
+			button.scrollIntoView({ block: "center", behavior: "auto" });
+		};
+		centre();
+		requestAnimationFrame(function () {
+			centre();
+			updateActiveLetter();
+		});
+	}
+
 	// ---------- Selecting an artist (single click) ----------
 
 	function handleListClick(event) {
@@ -180,6 +211,12 @@
 		button.classList.add("is-selected");
 		button.setAttribute("aria-current", "true");
 		handleArtistSelected(artistsByButton.get(button));
+
+		// Picked from filtered search results: reset the search and jump to the artist in the full list.
+		if (elements.search.value !== "") {
+			clearSearch();
+			scrollArtistIntoView(button);
+		}
 	}
 
 	// ---------- Alphabet jumping and tracking ----------

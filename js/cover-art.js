@@ -30,6 +30,33 @@
     });
   }
 
+  /**
+   * Image used to theme the page. The real cover when there is one, otherwise the placeholder
+   * gradient (same colours as .cover--placeholder) drawn onto a canvas, so songs without art
+   * get the same theme transition.
+   */
+  function getThemeImageUrl(album) {
+    const coverUrl = getCoverUrl(album);
+    if (coverUrl) {
+      return coverUrl;
+    }
+    if (!album.placeholderThemeUrl) {
+      const hue = hashString(album.artistName + album.name) % 360;
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const context = canvas.getContext('2d');
+      const gradient = context.createLinearGradient(0, 0, size, size); // 135deg, like the CSS
+      gradient.addColorStop(0, 'hsl(' + hue + ', 55%, 42%)');
+      gradient.addColorStop(1, 'hsl(' + (hue + 50) + ', 50%, 26%)');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, size, size);
+      album.placeholderThemeUrl = canvas.toDataURL('image/png');
+    }
+    return album.placeholderThemeUrl;
+  }
+
   /** Returns a square element: the album image, or a coloured placeholder when there is none. */
   function createCoverElement(album, extraClassName) {
     const className = 'cover' + (extraClassName ? ' ' + extraClassName : '');
@@ -55,5 +82,5 @@
     return placeholder;
   }
 
-  app.coverArt = { getCoverUrl, releaseCoverUrls, createCoverElement };
+  app.coverArt = { getCoverUrl, getThemeImageUrl, releaseCoverUrls, createCoverElement };
 })(window.MusicPlayer = window.MusicPlayer || {});

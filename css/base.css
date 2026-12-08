@@ -38,6 +38,8 @@ html[data-text-mode="light"] {
   --surface-active: rgba(255, 255, 255, 0.18);
   --border: rgba(255, 255, 255, 0.14);
   --scrim-rgb: 0, 0, 0;
+  --label-bg: rgba(11, 11, 16, 0.88);
+  --label-fg: #ffffff;
   --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 }
 
@@ -51,6 +53,8 @@ html[data-text-mode="dark"] {
   --surface-active: rgba(0, 0, 0, 0.14);
   --border: rgba(0, 0, 0, 0.12);
   --scrim-rgb: 255, 255, 255;
+  --label-bg: rgba(255, 255, 255, 0.9);
+  --label-fg: #0b0b10;
   --shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
 }
 

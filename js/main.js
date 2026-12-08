@@ -18,7 +18,6 @@
 		app.artistPanel.init({ onArtistSelected: handleArtistSelected });
 		app.playerPanel.init();
 		app.mediaSession.init();
-		app.keyboardShortcuts.init();
 		app.dropzone.init({ onFolderChosen: loadLibraryFromSource });
 		appElement.classList.add("app--albums-closed");
 
@@ -106,12 +105,8 @@
 		app.playerPanel.showSong(song);
 		document.title = song.title + " · " + song.album.artistName;
 
-		const coverUrl = app.coverArt.getCoverUrl(song.album);
-		if (coverUrl) {
-			app.ambientMode.applyFromImageUrl(coverUrl);
-		} else {
-			app.ambientMode.reset(); // no album art next to the song: keep the default look
-		}
+		// Real album art, or the generated placeholder colours when the album has none.
+		app.ambientMode.applyFromImageUrl(app.coverArt.getThemeImageUrl(song.album));
 	}
 
 	function handlePlaybackError(song) {
