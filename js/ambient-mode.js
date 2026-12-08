@@ -10,6 +10,9 @@
 
   const SAMPLE_SIZE = 128;       // the art is downscaled to this many pixels square
   const JPEG_QUALITY = 0.85;
+  const BACKDROP_SIZE = 192;     // size of the pre-blurred picture used as the background
+  const BACKDROP_FILTER = 'blur(10px) saturate(1.6)';
+  const DECODE_TIMEOUT_MS = 1500;
   const DEFAULT_SCRIM_ALPHA = 0.3;
 
   const BLACK = { r: 0, g: 0, b: 0 };
@@ -112,8 +115,39 @@
     document.documentElement.dataset.textMode = textMode;
   }
 
+  /**
+   * Blur and saturation are baked into a small canvas once, so the page only has to fade a
+   * plain picture (cheap, runs on the GPU) instead of re-blurring two huge layers every frame.
+   * Browsers without canvas filters fall back to the same effect done in CSS.
+   */
+  function renderBackdrop(sampleCanvas) {
+    const canvas = document.createElement('canvas');
+    canvas.width = BACKDROP_SIZE;
+    canvas.height = BACKDROP_SIZE;
+    const context = canvas.getContext('2d');
+    const canFilter = 'filter' in context;
+    if (canFilter) {
+      context.filter = BACKDROP_FILTER;
+    }
+    context.imageSmoothingQuality = 'high';
+    // Drawn slightly oversized so the blur does not fade to transparent at the edges.
+    const margin = BACKDROP_SIZE * 0.12;
+    context.drawImage(sampleCanvas, -margin, -margin, BACKDROP_SIZE + margin * 2, BACKDROP_SIZE + margin * 2);
+    return { url: canvas.toDataURL('image/jpeg', JPEG_QUALITY), needsCssFilter: !canFilter };
+  }
+
+  /** Resolves once the browser has decoded the picture, so the fade never starts on a half-ready image. */
+  function decodeImage(imageUrl) {
+    const image = new Image();
+    image.src = imageUrl;
+    const decoded = image.decode ? image.decode() : Promise.resolve();
+    const timeout = new Promise(function (resolve) { setTimeout(resolve, DECODE_TIMEOUT_MS); });
+    return Promise.race([decoded, timeout]).catch(function () {});
+  }
+
   /** Puts the picture on the hidden layer and cross-fades to it (one-off transition, not a loop). */
-  function showBackdrop(backdropImageUrl, averageColor) {
+  function showBackdrop(backdropImageUrl, averageColor, needsCssFilter) {
+    rootElement.classList.toggle('ambient--css-filter', needsCssFilter);
     visibleLayerIndex = 1 - visibleLayerIndex;
     const incomingLayer = layerElements[visibleLayerIndex];
     const outgoingLayer = layerElements[1 - visibleLayerIndex];
@@ -135,7 +169,12 @@
       }
       const sample = drawSquareSample(image);
       const averageColor = calculateAverageColor(sample.context);
-      showBackdrop(sample.canvas.toDataURL('image/jpeg', JPEG_QUALITY), averageColor);
+      const backdrop = renderBackdrop(sample.canvas);
+      await decodeImage(backdrop.url);
+      if (requestId !== latestRequestId) {
+        return;
+      }
+      showBackdrop(backdrop.url, averageColor, backdrop.needsCssFilter);
       setTextMode(chooseTextMode(averageColor));
     } catch (error) {
       if (requestId === latestRequestId) {

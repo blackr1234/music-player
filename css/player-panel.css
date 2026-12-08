@@ -23,9 +23,31 @@
   margin: 0 auto;
 }
 
+.player__cover-frame {
+  display: grid;
+}
+
+/* Old and new cover sit on top of each other while they cross-fade */
 .player__cover-frame .cover {
+  grid-area: 1 / 1;
   border-radius: var(--radius-large);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.6s var(--fade-ease), transform 0.6s var(--fade-ease);
+}
+
+.player__cover-frame .cover--incoming {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.player__cover-frame .cover--incoming.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.player__cover-frame .cover.is-leaving {
+  opacity: 0;
+  transform: scale(1.02);
 }
 
 .player__info {

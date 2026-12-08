@@ -14,7 +14,9 @@
   /* Must stay in sync with the scrim used by js/ambient-mode.js (read from this variable). */
   --scrim-alpha: 0.3;
 
-  --theme-duration: 700ms;
+  --fade-duration: 0.9s;
+  --fade-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-duration: 900ms;
   --theme-transition:
     color var(--theme-duration) ease,
     background-color var(--theme-duration) ease,

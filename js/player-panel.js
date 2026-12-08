@@ -122,6 +122,32 @@
 
 	/** Fills in the song details and replays the cover / text entrance animations. */
 	let currentSong = null;
+	let coverRequestId = 0;
+
+	/** Loads and decodes the new cover first, then fades it in over the old one (no blank flash). */
+	async function crossfadeCover(song) {
+		const requestId = ++coverRequestId;
+		const coverFrame = elements["player-cover-frame"];
+		const incoming = app.coverArt.createCoverElement(song.album, "cover--incoming");
+		const image = incoming.querySelector("img");
+		if (image) {
+			image.loading = "eager"; // lazy images may never load while the panel is still hidden
+			const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+			await Promise.race([image.decode().catch(() => {}), timeout]);
+			if (requestId !== coverRequestId) {
+				return;
+			}
+		}
+		const outgoing = Array.from(coverFrame.children);
+		coverFrame.appendChild(incoming);
+		void incoming.offsetWidth; // make the starting (transparent) state count before fading in
+		incoming.classList.add("is-visible");
+		outgoing.forEach((old) => old.classList.add("is-leaving"));
+		setTimeout(() => {
+			outgoing.forEach((old) => old.remove());
+		}, 700);
+	}
+
 	function showSong(song) {
 		currentSong = song;
 		app.playerPanel.currentSong = song;
@@ -129,9 +155,7 @@
 		elements["player-artist"].textContent = song.album.artistName;
 		elements["player-album"].textContent = song.album.name;
 
-		const coverFrame = elements["player-cover-frame"];
-		coverFrame.replaceChildren(app.coverArt.createCoverElement(song.album));
-		restartAnimation(coverFrame, "is-entering");
+		crossfadeCover(song);
 		restartAnimation(elements["player-info"], "is-entering");
 	}
 
