@@ -94,7 +94,7 @@
   }
 
   function showNothingFound() {
-    showError('Expected a root folder containing artist folders, which contain album folders with .flac or .mp3 files inside. Try another folder.');
+    showError('Expected .flac or .mp3 files in a root folder, in artist folders, or in album folders inside artist folders. Try another folder.');
   }
 
   // ---------- Drag and drop ----------

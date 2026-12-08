@@ -8,12 +8,13 @@
 
   const { createElement } = app.dom;
 
-  const ALL_LABELS = ['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
   const WHEEL_DELTA_PER_STEP = 40;
+  const MAX_RAIL_LABELS = 30;
 
   let railElement = null;
   let letterButtons = [];
-  let availableLabels = [];
+  let allLabels = [];       // every group label of the library, in order
+  let availableLabels = []; // the labels actually shown on the rail (at most MAX_RAIL_LABELS)
   let activeLabel = null;
   let wheelDeltaAccumulator = 0;
   let isScrubbing = false;
@@ -31,25 +32,52 @@
     railElement.addEventListener('wheel', handleWheel, { passive: false });
   }
 
-  /** labelsWithArtists: group labels that exist in the library, e.g. ["#", "A", "B", "周"]. */
+  /**
+   * labelsWithArtists: the group labels that exist in the library, already in display order,
+   * e.g. ["#", "A", "B", "周", "?"]. Only these are shown; there are no empty A-Z slots.
+   */
   function render(labelsWithArtists) {
-    availableLabels = labelsWithArtists;
+    allLabels = labelsWithArtists;
+    availableLabels = pickEvenly(labelsWithArtists, MAX_RAIL_LABELS);
     activeLabel = null;
-    const otherLabels = labelsWithArtists.filter(function (label) { return !ALL_LABELS.includes(label); });
-    letterButtons = ALL_LABELS.concat(otherLabels).map(createLetterButton);
+    letterButtons = availableLabels.map(createLetterButton);
     railElement.replaceChildren.apply(railElement, letterButtons);
+  }
+
+  /** Keeps `limit` items spread evenly over the list, always including the first and the last. */
+  function pickEvenly(labels, limit) {
+    if (labels.length <= limit) {
+      return labels;
+    }
+    const picked = [];
+    for (let slot = 0; slot < limit; slot++) {
+      picked.push(labels[Math.round(slot * (labels.length - 1) / (limit - 1))]);
+    }
+    return picked;
+  }
+
+  /** A group without its own rail letter is shown as the nearest letter before it. */
+  function getRailLabelFor(label) {
+    const groupIndex = allLabels.indexOf(label);
+    let railLabel = availableLabels[0];
+    availableLabels.forEach(function (candidate) {
+      if (allLabels.indexOf(candidate) <= groupIndex) {
+        railLabel = candidate;
+      }
+    });
+    return railLabel;
   }
 
   function createLetterButton(label) {
     const button = createElement('button', 'alphabet-index__letter', label);
     button.type = 'button';
     button.dataset.label = label;
-    button.disabled = !availableLabels.includes(label);
     button.setAttribute('aria-label', 'Jump to artists starting with ' + label);
     return button;
   }
 
   function setActiveLabel(label) {
+    label = getRailLabelFor(label);
     if (label === activeLabel) {
       return;
     }

@@ -45,7 +45,7 @@ Write a music player website that allows users to drag and drop a local folder f
 
 1. The artist list is ordered alphabetically and grouped by the 1st characters of their names.
 2. The album art of the artist's 1st album will be displayed to the left of the artist name.
-3. An alphabet-index UI element is on the left side of the page that allows clicking or scrolling on a 1st name character to quickly scroll to the artists whose names start with such character.
+3. An index list UI element is on the left side of the page that allows clicking or scrolling on a 1st letter of an artist name to quickly scroll to the artists whose names start with such character.
 4. The list is a virtual list that improves website performance.
 5. A search box at the top of the left panel supports fuzzy search (typo-tolerant) with artist name, album name and song name. Single-clicking on an artist name will display a list of album in the center panel.
 

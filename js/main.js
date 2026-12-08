@@ -16,11 +16,12 @@
 
 		app.albumPanel.init({ onSongActivated: playSongFromAlbum });
 		app.artistPanel.init({ onArtistSelected: handleArtistSelected });
-		app.playerPanel.init();
 		app.mediaSession.init();
 		app.dropzone.init({ onFolderChosen: loadLibraryFromSource });
 		appElement.classList.add("app--albums-closed");
 
+		app.playbackStorage.init(); // restores volume, shuffle and repeat before the player renders
+		app.playerPanel.init();
 		app.audioPlayer.on("songchange", handleSongChange);
 		app.audioPlayer.on("playbackerror", handlePlaybackError);
 	}
@@ -49,6 +50,8 @@
 	}
 
 	function installLibrary(library) {
+		const savedSong = app.playbackStorage.findSavedSong(library);
+		app.playbackStorage.pauseTimeSaving(); // stopping the old song must not erase the saved position
 		app.audioPlayer.stop();
 		if (currentLibrary) {
 			app.coverArt.releaseCoverUrls(currentLibrary);
@@ -69,6 +72,27 @@
 		appElement.classList.remove("app--empty");
 		app.dropzone.markLibraryLoaded();
 		app.dropzone.hide();
+
+		if (savedSong) {
+			restoreSavedSong(savedSong);
+		} else {
+			app.playbackStorage.resumeTimeSaving();
+		}
+	}
+
+	/** Shows the song from the previous session, paused, at its saved position. */
+	function restoreSavedSong(savedSong) {
+		const album = savedSong.song.album;
+		appElement.classList.remove("app--albums-closed");
+		appElement.classList.add("app--player-open");
+		app.artistPanel.selectArtist(album.artist);
+		app.audioPlayer.restoreQueue(
+			album.songs,
+			album.songs.indexOf(savedSong.song),
+			savedSong.time,
+			app.playbackStorage.resumeTimeSaving,
+		);
+		app.albumPanel.scrollToAlbum(album);
 	}
 
 	// ---------- Playback reactions ----------

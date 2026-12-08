@@ -221,6 +221,54 @@
     loadCurrentSongAndPlay();
   }
 
+  /**
+   * Puts a song in the player without playing it, and jumps to startTime once the file's
+   * metadata is known. Used to restore the previous session. onReady runs once the position
+   * has been applied (or loading failed).
+   */
+  function restoreQueue(songs, startIndex, startTime, onReady) {
+    playback.queue = songs.slice();
+    buildPlayOrder(startIndex);
+    if (playback.repeatMode !== 'off') rebuildQueueForMode();
+    const song = getCurrentSong();
+    if (!song) {
+      if (onReady) onReady();
+      return;
+    }
+    clearTimeout(fadeSwitchTimerId);
+    clearTimeout(fadePauseTimerId);
+    fadePauseTimerId = null;
+    emit('songchange', song);
+
+    releaseCurrentObjectUrl();
+    playback.objectUrl = URL.createObjectURL(song.file.slice(0, song.file.size, song.mimeType));
+    audioElement.src = playback.objectUrl;
+    emitTimeUpdate();
+
+    function finish() {
+      audioElement.removeEventListener('loadedmetadata', applyStartTime);
+      audioElement.removeEventListener('error', finish);
+      if (onReady) onReady();
+    }
+    function applyStartTime() {
+      const duration = audioElement.duration;
+      if (startTime > 0 && Number.isFinite(duration) && startTime < duration) {
+        audioElement.currentTime = startTime;
+      }
+      emitTimeUpdate();
+      finish();
+    }
+    audioElement.addEventListener('loadedmetadata', applyStartTime);
+    audioElement.addEventListener('error', finish);
+  }
+
+  /** Restores shuffle and repeat at start-up, before any song is queued. */
+  function setModes(isShuffleOn, repeatMode) {
+    playback.isShuffleOn = Boolean(isShuffleOn);
+    playback.repeatMode = REPEAT_MODES.includes(repeatMode) ? repeatMode : 'off';
+    emit('modechange', getModeState());
+  }
+
   function setLibrarySongs(songs) {
     playback.librarySongs = songs.slice();
   }
@@ -228,7 +276,7 @@
   function getScopedSongs(song, mode) {
     if (!song) return playback.queue;
     if (mode === 'all') return playback.librarySongs;
-    if (mode === 'artist') return playback.librarySongs.filter(function (item) { return item.album.artistName === song.album.artistName; });
+    if (mode === 'artist') return playback.librarySongs.filter(function (item) { return item.album.artist === song.album.artist; });
     if (mode === 'album') return song.album.songs.slice();
     if (mode === 'song') return [song];
     return song.album.songs.slice();
@@ -354,6 +402,12 @@
     audioElement.muted = audioElement.volume === 0;
   }
 
+  /** Restores volume and mute state exactly (setVolume would unmute at 0 and clamp differently). */
+  function restoreVolume(volume, isMuted) {
+    audioElement.volume = Math.min(Math.max(volume, 0), 1);
+    audioElement.muted = Boolean(isMuted);
+  }
+
   function toggleMute() {
     audioElement.muted = !audioElement.muted;
   }
@@ -398,6 +452,9 @@
   app.audioPlayer = {
     on,
     playQueue,
+    restoreQueue,
+    setModes,
+    restoreVolume,
     setLibrarySongs,
     play,
     pause,

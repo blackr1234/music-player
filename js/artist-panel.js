@@ -11,7 +11,7 @@
 
 	const elements = {};
 	const artistsByButton = new WeakMap();
-	const artistButtonsByName = new Map();
+	const artistButtons = new Map(); // artist object -> button
 	const groupElementsByLabel = new Map();
 	let groupLabels = [];
 	let selectedButton = null;
@@ -43,7 +43,7 @@
 		elements.search.value = "";
 		updateSearchClearButton();
 		groupElementsByLabel.clear();
-		artistButtonsByName.clear();
+		artistButtons.clear();
 		selectedButton = null;
 		groupLabels = library.artistGroups.map(function (group) {
 			return group.label;
@@ -111,7 +111,7 @@
 			.toLocaleLowerCase();
 
 		artistsByButton.set(button, artist);
-		artistButtonsByName.set(artist.name, button);
+		artistButtons.set(artist, button);
 		return button;
 	}
 
@@ -269,7 +269,7 @@
 	}
 
 	function selectArtist(artist) {
-		const button = artist && artistButtonsByName.get(artist.name);
+		const button = artist && artistButtons.get(artist);
 		if (button) {
 			button.scrollIntoView({ block: "nearest", behavior: "smooth" });
 			button.click();
