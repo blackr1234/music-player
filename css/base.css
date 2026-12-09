@@ -129,7 +129,7 @@ button {
 
 /* Only the names called out by the interaction design may be text-selected. */
 .artist-item__name,
-.album-panel__heading,
+.panel__title,
 .album-card__title,
 .song-row__title,
 .player__title,

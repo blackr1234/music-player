@@ -1,137 +1,147 @@
 /* Centre section: albums of the selected artist, each with its song list. */
 
 .album-panel__heading {
-  min-width: 0;
+	min-width: 0;
 }
 
 .album-panel__header .panel__title {
-  margin-top: 4px;
-  font-size: clamp(1.5rem, 2.4vw, 2.3rem);
-  line-height: 1.1;
-  overflow-wrap: anywhere;
+	margin-top: 4px;
+	font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+	line-height: 1.1;
+	overflow-wrap: anywhere;
 }
 
 .album-list {
-  padding: 4px 16px 24px;
+	padding: 4px 16px 24px;
 }
 
 .empty-hint {
-  padding: 48px 16px;
-  text-align: center;
-  color: var(--fg-muted);
+	padding: 48px 16px;
+	text-align: center;
+	color: var(--fg-muted);
 }
 
 /* ---------- Album card ---------- */
 
 .album-card {
-  display: grid;
-  grid-template-columns: clamp(110px, 15vw, 170px) minmax(0, 1fr);
-  gap: 20px;
-  margin-bottom: 14px;
-  padding: 16px;
-  border-radius: var(--radius-large);
-  background: var(--surface-hover);
+	display: grid;
+	grid-template-columns: clamp(110px, 15vw, 170px) minmax(0, 1fr);
+	gap: 20px;
+	margin-bottom: 14px;
+	padding: 16px;
+	border-radius: var(--radius-large);
+	background: var(--surface-hover);
 }
 
 .album-card__cover {
-  position: sticky;
-  top: 8px;
-  align-self: start;
+	position: sticky;
+	top: 8px;
+	align-self: start;
 }
 
 .album-card__title {
-  font-size: 1.15rem;
-  font-weight: 800;
-  overflow-wrap: anywhere;
+	font-size: 1.15rem;
+	font-weight: 800;
+	overflow-wrap: anywhere;
 }
 
 .album-card__meta {
-  margin: 2px 0 10px;
-  font-size: 0.85rem;
-  color: var(--fg-muted);
+	margin: 2px 0 10px;
+	font-size: 0.85rem;
+	color: var(--fg-muted);
 }
 
 /* ---------- Song rows ---------- */
 
 .song-row {
-  display: grid;
-  grid-template-columns: 28px 40px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
-  transition: var(--theme-transition), transform 0.2s var(--ease-out);
+	display: grid;
+	grid-template-columns: 28px 40px minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	padding: 6px 10px;
+	border-radius: 10px;
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+	transition:
+		var(--theme-transition),
+		transform 0.2s var(--ease-out);
 }
 
 .song-row:hover {
-  background: var(--surface-hover);
+	background: var(--surface-hover);
 }
 
 .song-row.is-selected {
-  background: var(--surface-hover);
-  box-shadow: inset 0 0 0 1px var(--fg-faint);
+	background: var(--surface-hover);
+	box-shadow: inset 0 0 0 1px var(--fg-faint);
 }
 
 .song-row.is-playing {
-  background: var(--surface-active);
-  font-weight: 700;
+	background: var(--surface-active);
+	font-weight: 700;
 }
 
 .song-row__number,
 .song-row__playing-icon {
-  grid-area: 1 / 1;
-  justify-self: center;
-  font-size: 0.85rem;
-  color: var(--fg-muted);
+	grid-area: 1 / 1;
+	justify-self: center;
+	font-size: 0.85rem;
+	color: var(--fg-muted);
 }
 
 .song-row__playing-icon {
-  display: none;
-  width: 18px;
-  height: 18px;
-  color: var(--fg);
+	display: none;
+	width: 18px;
+	height: 18px;
+	color: var(--fg);
 }
 
 .song-row__playing-icon svg {
-  width: 100%;
-  height: 100%;
+	width: 100%;
+	height: 100%;
 }
 
 .song-row.is-playing .song-row__number {
-  display: none;
+	display: none;
 }
 
 .song-row.is-playing .song-row__playing-icon {
-  display: block;
+	display: block;
 }
 
 .song-row__index {
-  display: grid;
+	display: grid;
 }
 
 .song-row__cover {
-  width: 40px;
-  border-radius: 8px;
-  box-shadow: none;
+	width: 40px;
+	border-radius: 8px;
+	box-shadow: none;
 }
 
 .song-row__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
 .song-row__format {
-  padding: 2px 8px;
-  border: 1px solid var(--fg-faint);
-  border-radius: 999px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--fg-muted);
+	padding: 2px 8px;
+	border: 1px solid var(--fg-faint);
+	border-radius: 999px;
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	color: var(--fg-muted);
 }
 
-.album-card { content-visibility: auto; contain-intrinsic-size: 320px; }
+.album-card {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 320px;
+}
+.is-measuring .album-card {
+	content-visibility: visible;
+} /* real heights while scrolling to an album */

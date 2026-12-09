@@ -140,9 +140,52 @@
     }
   }
 
+  /**
+   * Smooth-scrolls so the album card sits at the vertical centre of the panel.
+   * Cards render at their real height for the whole scroll (is-measuring) so the target cannot drift,
+   * and the CSS remembers those heights afterwards (contain-intrinsic-size: auto), so switching
+   * content-visibility back causes no layout shift. Measured with offsetTop, which ignores the
+   * entrance animation's transform.
+   */
   function scrollToAlbum(album) {
     const card = albumCardsByAlbum.get(album);
-    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (!card) return;
+    const scroller = elements.scroll;
+    const list = elements.albumList;
+
+    function centredTop() {
+      const target = card.offsetTop + card.offsetHeight / 2 - scroller.clientHeight / 2;
+      return Math.min(Math.max(0, target), scroller.scrollHeight - scroller.clientHeight);
+    }
+
+    list.classList.add('is-measuring');
+    scroller.style.overflowAnchor = 'none';
+    const targetTop = centredTop();
+
+    let settleTimerId = null;
+    function finish() {
+      clearTimeout(settleTimerId);
+      scroller.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scrollend', finish);
+      if (Math.abs(centredTop() - scroller.scrollTop) > 1) {
+        scroller.scrollTo({ top: centredTop(), behavior: 'auto' }); // only if something still drifted
+      }
+      list.classList.remove('is-measuring');
+      scroller.style.overflowAnchor = '';
+    }
+    // Fallback for browsers without scrollend: finish once scrolling has been idle for a moment.
+    function onScroll() {
+      clearTimeout(settleTimerId);
+      settleTimerId = setTimeout(finish, 120);
+    }
+
+    if (Math.abs(targetTop - scroller.scrollTop) <= 1) {
+      finish();
+      return;
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scrollend', finish);
+    scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
   }
 
   app.albumPanel = { init, showArtist, showNothingSelected, setPlayingSong, scrollToAlbum };

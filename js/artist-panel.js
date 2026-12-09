@@ -168,7 +168,7 @@
 		});
 		if (query) {
 			const firstVisible = elements.list.querySelector(".artist-item:not([hidden])");
-			if (firstVisible) firstVisible.scrollIntoView({ block: "nearest" });
+			if (firstVisible) scrollArtistIntoView(firstVisible, "auto");
 		}
 	}
 
@@ -183,17 +183,74 @@
 		handleSearchInput();
 	}
 
-	/** Centres the artist in the list. Done twice because the freshly un-hidden groups may still be estimating their height. */
-	function scrollArtistIntoView(button) {
+	/** Distance from the top of the scroll content to the top of el. Ignores transforms (entrance animations). */
+	function contentOffsetTop(el) {
+		let top = 0;
+		let node = el;
+		while (node && node !== elements.scroll) {
+			top += node.offsetTop;
+			node = node.offsetParent;
+		}
+		if (node) return top;
+		// offsetParent chain skipped the scroller: fall back to bounding rects
+		return el.getBoundingClientRect().top - elements.scroll.getBoundingClientRect().top + elements.scroll.scrollTop;
+	}
+
+	/**
+	 * Scrolls so the artist button sits at the vertical centre of the list.
+	 * Groups and rows render at real height while scrolling (is-measuring) because their off-screen height
+	 * estimates would otherwise make the target drift; the CSS remembers the real sizes afterwards.
+	 */
+	function scrollArtistIntoView(button, behavior) {
+		const scroller = elements.scroll;
+		const list = elements.list;
+
+		function centredTop() {
+			const target = contentOffsetTop(button) + button.offsetHeight / 2 - scroller.clientHeight / 2;
+			return Math.min(Math.max(0, target), Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+		}
+
 		pauseScrollTracking();
-		const centre = function () {
-			button.scrollIntoView({ block: "center", behavior: "auto" });
-		};
-		centre();
-		requestAnimationFrame(function () {
-			centre();
-			updateActiveLetter();
-		});
+		list.classList.add("is-measuring");
+		scroller.style.overflowAnchor = "none";
+
+		let settleTimerId = null;
+		function finish() {
+			clearTimeout(settleTimerId);
+			scroller.removeEventListener("scroll", onScroll);
+			scroller.removeEventListener("scrollend", finish);
+			// Layout can still be settling (just-loaded library, panels animating): re-centre over a few frames.
+			let framesLeft = 3;
+			function recentre() {
+				if (Math.abs(centredTop() - scroller.scrollTop) > 1) {
+					scroller.scrollTo({ top: centredTop(), behavior: "auto" });
+				}
+				if (--framesLeft > 0) {
+					requestAnimationFrame(recentre);
+				} else {
+					list.classList.remove("is-measuring");
+					scroller.style.overflowAnchor = "";
+					pauseScrollTracking();
+					updateActiveLetter();
+				}
+			}
+			recentre();
+		}
+		// Fallback for browsers without scrollend: finish once scrolling has been idle for a moment.
+		function onScroll() {
+			clearTimeout(settleTimerId);
+			settleTimerId = setTimeout(finish, 120);
+		}
+
+		const targetTop = centredTop();
+		if (behavior !== "smooth" || Math.abs(targetTop - scroller.scrollTop) <= 1) {
+			scroller.scrollTo({ top: targetTop, behavior: "auto" });
+			finish();
+			return;
+		}
+		scroller.addEventListener("scroll", onScroll, { passive: true });
+		scroller.addEventListener("scrollend", finish);
+		scroller.scrollTo({ top: targetTop, behavior: "smooth" });
 	}
 
 	// ---------- Selecting an artist (single click) ----------
@@ -215,7 +272,7 @@
 		// Picked from filtered search results: reset the search and jump to the artist in the full list.
 		if (elements.search.value !== "") {
 			clearSearch();
-			scrollArtistIntoView(button);
+			scrollArtistIntoView(button, "auto");
 		}
 	}
 
@@ -227,7 +284,11 @@
 			return;
 		}
 		pauseScrollTracking();
-		elements.scroll.scrollTo({ top: groupElement.offsetTop, behavior: scrollBehavior });
+		// Centre the group's letter heading vertically in the list.
+		const labelElement = groupElement.querySelector(".artist-group__label");
+		const labelHeight = labelElement ? labelElement.offsetHeight : 0;
+		const top = groupElement.offsetTop + labelHeight / 2 - elements.scroll.clientHeight / 2;
+		elements.scroll.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior });
 	}
 
 	/** While we scroll programmatically the rail keeps the letter the user chose. */
@@ -256,12 +317,12 @@
 		});
 	}
 
-	/** The active letter is the last group whose top has scrolled past the top edge. */
+	/** The active letter is the last group whose top has reached the vertical centre of the list (where jumps land). */
 	function updateActiveLetter() {
-		const scrollTop = elements.scroll.scrollTop;
+		const centreLine = elements.scroll.scrollTop + elements.scroll.clientHeight / 2;
 		let activeLabel = groupLabels[0];
 		groupLabels.forEach(function (label) {
-			if (groupElementsByLabel.get(label).offsetTop <= scrollTop + ACTIVE_LETTER_OFFSET_PIXELS) {
+			if (groupElementsByLabel.get(label).offsetTop <= centreLine + ACTIVE_LETTER_OFFSET_PIXELS) {
 				activeLabel = label;
 			}
 		});
@@ -271,7 +332,7 @@
 	function selectArtist(artist) {
 		const button = artist && artistButtons.get(artist);
 		if (button) {
-			button.scrollIntoView({ block: "nearest", behavior: "smooth" });
+			scrollArtistIntoView(button, "smooth");
 			button.click();
 		}
 	}
