@@ -15,6 +15,7 @@
 	const BACKDROP_FILTER = "blur(10px) saturate(1.6)";
 	const DECODE_TIMEOUT_MS = 1500;
 	const DEFAULT_SCRIM_ALPHA = 0.3;
+	const THEME_FADE_CLASS_MS = 1000; // a bit longer than --theme-duration (900ms) in base.css
 
 	// Foreground tinting / contrast
 	const FG_TARGET_CONTRAST = 4.5; // WCAG AA. Higher values push the text towards plain white/black
@@ -54,6 +55,7 @@
 	let visibleLayerIndex = 1;
 	let latestRequestId = 0;
 	let scrimAlpha = DEFAULT_SCRIM_ALPHA; // the CSS default; the live (adaptive) value is set per song
+	let themeFadeTimer = 0;
 
 	function init() {
 		rootElement = document.getElementById("ambient");
@@ -288,7 +290,21 @@
 		};
 	}
 
+	/**
+	 * Turns the colour fade of list rows on for the length of one theme change only (see artist-panel.css).
+	 * Rows skipped by content-visibility would otherwise replay the fade from the old theme when scrolled in.
+	 */
+	function beginThemeFade() {
+		const root = document.documentElement;
+		root.classList.add("is-theme-fading");
+		clearTimeout(themeFadeTimer);
+		themeFadeTimer = setTimeout(function () {
+			root.classList.remove("is-theme-fading");
+		}, THEME_FADE_CLASS_MS);
+	}
+
 	function applyTheme(theme) {
+		beginThemeFade(); // must come before the properties change
 		const style = document.documentElement.style;
 		const fg = rgbString(theme.foreground);
 		document.documentElement.dataset.textMode = theme.textMode;
@@ -310,6 +326,7 @@
 	}
 
 	function clearTheme() {
+		beginThemeFade();
 		THEME_PROPERTIES.forEach(function (name) {
 			document.documentElement.style.removeProperty(name);
 		});

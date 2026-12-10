@@ -63,6 +63,10 @@
 	cursor: pointer;
 	user-select: none;
 	touch-action: manipulation;
+	transition: transform 0.2s var(--ease-out);
+}
+/* Theme fade only right after a theme change; see the note in artist-panel.css */
+html.is-theme-fading .song-row {
 	transition:
 		var(--theme-transition),
 		transform 0.2s var(--ease-out);

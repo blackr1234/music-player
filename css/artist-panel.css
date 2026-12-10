@@ -72,10 +72,29 @@
 	border-radius: var(--radius-small);
 	background: var(--label-bg); /* solid-ish instead of a blur per letter; JS tints it from the album art */
 	color: var(--label-fg);
-	transition: var(--theme-transition);
 	font-size: 0.8rem;
 	font-weight: 800;
 	letter-spacing: 0.14em;
+}
+
+/*
+ * Theme colour fade for the list. Off-screen rows (content-visibility: auto) do not update their style
+ * while skipped, so when scrolled into view they would fade from the OLD theme. The fade is therefore
+ * only declared while html.is-theme-fading is set (js/ambient-mode.js, just after a theme change):
+ * rows on screen then fade with everything else, rows that appear later get the new colours at once.
+ */
+html.is-theme-fading .artist-group__label {
+	transition: var(--theme-transition);
+}
+html.is-theme-fading .artist-item {
+	transition:
+		var(--theme-transition),
+		transform 0.25s var(--ease-out);
+}
+html.is-theme-fading .artist-item::before {
+	transition:
+		transform 0.3s var(--ease-out),
+		var(--theme-transition);
 }
 
 /* Off-screen artist rows are not laid out or painted (each row is a fixed 52px). */
@@ -96,9 +115,7 @@
 	background: transparent;
 	text-align: left;
 	cursor: pointer;
-	transition:
-		var(--theme-transition),
-		transform 0.25s var(--ease-out);
+	transition: transform 0.25s var(--ease-out);
 }
 
 .artist-item:hover {
@@ -122,9 +139,7 @@
 	border-radius: 999px;
 	background: var(--fg);
 	transform: scaleY(0);
-	transition:
-		transform 0.3s var(--ease-out),
-		var(--theme-transition);
+	transition: transform 0.3s var(--ease-out);
 }
 
 .artist-item.is-selected::before {
