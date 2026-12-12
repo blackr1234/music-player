@@ -14,6 +14,7 @@
 		app.toast.init();
 		app.ambientMode.init();
 
+		app.mobileNav.init({ onDesktopClose: closeAlbumsPanel });
 		app.albumPanel.init({ onSongActivated: playSongFromAlbum });
 		app.artistPanel.init({ onArtistSelected: handleArtistSelected });
 		app.mediaSession.init();
@@ -57,6 +58,7 @@
 			app.coverArt.releaseCoverUrls(currentLibrary);
 		}
 		currentLibrary = library;
+		app.mobileNav.show("artists");
 		app.audioPlayer.setLibrarySongs(
 			library.artists.reduce(function (allSongs, artist) {
 				artist.albums.forEach(function (album) {
@@ -100,6 +102,7 @@
 	function handleArtistSelected(artist) {
 		appElement.classList.remove("app--albums-closed");
 		app.albumPanel.showArtist(artist);
+		app.mobileNav.show("albums");
 	}
 
 	function closeAlbumsPanel() {
@@ -112,6 +115,7 @@
 		appElement.classList.remove("app--albums-closed");
 		appElement.classList.add("app--player-open");
 		app.audioPlayer.playQueue(albumSongs, songIndex);
+		app.mobileNav.show("player");
 	}
 
 	function handleSongChange(song) {
@@ -122,11 +126,13 @@
 			appElement.classList.remove("app--player-open", "app--song-open");
 			app.ambientMode.reset();
 			document.title = BASE_PAGE_TITLE;
+			app.mobileNav.showSong(null);
 			return;
 		}
 
 		appElement.classList.add("app--song-open");
 		app.playerPanel.showSong(song);
+		app.mobileNav.showSong(song);
 		document.title = song.title + " · " + song.album.artistName;
 
 		// Real album art, or the generated placeholder colours when the album has none.

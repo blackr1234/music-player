@@ -94,8 +94,11 @@
 
 		button.appendChild(avatar);
 		button.appendChild(createElement("span", "artist-item__name", artist.name));
-		button.appendChild(createElement("span", "artist-item__count", String(artist.albums.length)));
-		button.title = artist.name + " · " + formatCount(artist.albums.length, "album");
+		const songCount = artist.albums.reduce(function (total, album) {
+			return total + album.songs.length;
+		}, 0);
+		button.appendChild(createElement("span", "artist-item__count", String(songCount)));
+		button.title = artist.name + " · " + formatCount(songCount, "song");
 		button.dataset.searchText = [artist.name]
 			.concat(
 				artist.albums.reduce(function (names, album) {
